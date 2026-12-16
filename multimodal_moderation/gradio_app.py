@@ -258,7 +258,9 @@ class ChatSessionWithTracing:
                         feedback = f"⚠️ Content flagged: {safety_message}"
                         response = "[This content was flagged by moderation and not sent to the AI. Please try again.]"
 
-                        span.set_attribute("feedback", feedback)
+                        with tracer.start_as_current_span("feedback") as feedback_span:
+                            feedback_span.set_attribute("session.id", self.session_id)
+                            feedback_span.set_attribute("feedback", feedback)
 
                         return response, past_messages, feedback
 
@@ -281,6 +283,10 @@ class ChatSessionWithTracing:
                                 response = (
                                     "[This content was flagged by moderation and not sent to the AI. Please try again.]"
                                 )
+
+                                with tracer.start_as_current_span("feedback") as feedback_span:
+                                    feedback_span.set_attribute("session.id", self.session_id)
+                                    feedback_span.set_attribute("feedback", feedback)
 
                                 return response, past_messages, feedback
 
